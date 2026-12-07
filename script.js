@@ -729,114 +729,6 @@ const translations = {
 
 let currentLang = 'ro';
 
-/**
- * Converts analytics labels to Romanian regardless of current language
- * Ensures all analytics tags appear in Romanian for consistent reporting
- */
-function getRomanianAnalyticsLabel(label) {
-    if (!label) return label;
-    
-    const labelStr = String(label).toLowerCase().trim();
-    
-    // Language code mappings
-    const languageMap = {
-        'ro': 'Română',
-        'en': 'Engleză',
-        'fr': 'Franceză',
-        'pl': 'Poloneză',
-        'ua': 'Ucraineană',
-        'uk': 'Ucraineană'
-    };
-    
-    // Menu category mappings
-    const categoryMap = {
-        'breakfast': 'Mic Dejun',
-        'soup': 'Ciorbe',
-        'fastfood': 'Fast Food',
-        'grill': 'Grătar',
-        'traditional': 'Tradițional',
-        'salat': 'Salate',
-        'dessert': 'Desert',
-        'drinks': 'Băuturi'
-    };
-    
-    // Section name mappings
-    const sectionMap = {
-        'home': 'Acasă',
-        'about': 'Despre Noi',
-        'menu': 'Meniu',
-        'gallery': 'Galerie',
-        'contact': 'Contact',
-        'services': 'Servicii',
-        'payment': 'Plată',
-        'reviews': 'Recenzii'
-    };
-    
-    // Event label mappings
-    const eventLabelMap = {
-        'header_reservation_button': 'Buton Rezervări Header',
-        'view_menu_hero': 'Vezi Meniul Hero',
-        'explore_restaurant_hero': 'Explorează Localul Hero',
-        'google_maps_review': 'Google Maps Recenzie',
-        'google_maps_view': 'Google Maps Vizualizare',
-        'google_maps_loaded': 'Google Maps Încărcat',
-        'recenzie': 'Recenzie',
-        'review': 'Recenzie',
-        '30_seconds': '30 Secunde',
-        'contact_section_visible': 'Secțiune Contact Vizibilă',
-        'cookies_accepted': 'Cookies Acceptate',
-        'cookies_declined': 'Cookies Refuzate',
-        'mascot_greeting': 'Salut Ospătar Mascotă'
-    };
-    
-    // Check language codes first
-    if (languageMap[labelStr]) {
-        return languageMap[labelStr];
-    }
-    
-    // Check menu categories
-    if (categoryMap[labelStr]) {
-        return categoryMap[labelStr];
-    }
-    
-    // Check section names
-    if (sectionMap[labelStr]) {
-        return sectionMap[labelStr];
-    }
-    
-    // Check event labels
-    if (eventLabelMap[labelStr]) {
-        return eventLabelMap[labelStr];
-    }
-    
-    // Check if label contains known patterns
-    if (labelStr.includes('google_maps')) {
-        if (labelStr.includes('review') || labelStr.includes('recenzie')) {
-            return 'Google Maps Recenzie';
-        }
-        return 'Google Maps Vizualizare';
-    }
-    
-    // For link text that might be translated, try to detect common patterns.
-    // Use array order so more specific patterns are checked first (e.g. "cookies"
-    // before "politica" so "Politica de Cookies" maps correctly, not to Confidențialitate).
-    const linkTextMap = [
-        ['anpc', 'ANPC - Protecția Consumatorului'],
-        ['termeni', 'Termeni și Condiții'],
-        ['cookies', 'Politica de Cookies'],
-        ['politica', 'Politica de Confidențialitate']
-    ];
-    
-    for (const [key, value] of linkTextMap) {
-        if (labelStr.includes(key)) {
-            return value;
-        }
-    }
-    
-    // Return original label if no mapping found (fallback)
-    return label;
-}
-
 function changeLanguage(lang) {
     currentLang = lang;
     document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -869,14 +761,6 @@ function changeLanguage(lang) {
         renderMenu(activeTab.getAttribute('data-target'));
     }
 
-    // Track language selection in Google Analytics
-    if (typeof gtag !== 'undefined') {
-        gtag('event', 'language_change', {
-            'event_category': 'engagement',
-            'event_label': getRomanianAnalyticsLabel(lang),
-            'language': lang
-        });
-    }
 }
 
 // Lang Switcher Events
@@ -1974,14 +1858,6 @@ function setActiveCategory(category) {
     }
     renderMenu(category);
 
-    // Track menu category selection in Google Analytics
-    if (typeof gtag !== 'undefined') {
-        gtag('event', 'menu_category_view', {
-            'event_category': 'menu',
-            'event_label': getRomanianAnalyticsLabel(category),
-            'menu_category': category
-        });
-    }
 }
 
 tabBtns.forEach(btn => {
@@ -2408,7 +2284,6 @@ function initializeReviewCards() {
     let lastTurn = 0;
     let moving = null;
     let settle = null;
-    let opened = false;
     let swipe = { startX: null, swiped: false };
 
     function build() {
@@ -2480,13 +2355,6 @@ function initializeReviewCards() {
         paint();
         clearTimeout(settle);
         settle = setTimeout(() => { moving = null; paint(); }, GUESTBOOK_TURN_MS);
-        if (!opened && typeof gtag !== 'undefined') {
-            opened = true;
-            gtag('event', 'guestbook_open', {
-                'event_category': 'engagement',
-                'event_label': 'Carte de oaspeți'
-            });
-        }
     }
 
     prevBtn.addEventListener('click', () => go(-1));
@@ -2615,307 +2483,9 @@ window.addEventListener('load', () => {
 
     // Initialize feature items (services and payments)
     initializeFeatureItems();
-
-    // Initialize Google Analytics event tracking
-    initializeGATracking();
 });
 
-// ============================================
-// GOOGLE ANALYTICS EVENT TRACKING
-// ============================================
-
-function initializeGATracking() {
-    if (typeof gtag === 'undefined') return;
-
-    // Track Phone Call Clicks
-    document.querySelectorAll('a[href^="tel:"]').forEach(link => {
-        link.addEventListener('click', function () {
-            const phoneNumber = this.getAttribute('href').replace('tel:', '');
-            gtag('event', 'phone_call_click', {
-                'event_category': 'contact',
-                'event_label': phoneNumber,
-                'value': 1
-            });
-            gtag('event', 'conversion', {
-                'send_to': 'AW-CONVERSION_ID/CONVERSION_LABEL', // Replace with actual conversion ID
-                'event_category': 'lead'
-            });
-        });
-    });
-
-    // Track Email Clicks
-    document.querySelectorAll('a[href^="mailto:"]').forEach(link => {
-        link.addEventListener('click', function () {
-            const email = this.getAttribute('href').replace('mailto:', '');
-            gtag('event', 'email_click', {
-                'event_category': 'contact',
-                'event_label': email,
-                'value': 1
-            });
-        });
-    });
-
-    // Track Reservation Button Clicks
-    document.querySelectorAll('.btn-reserv, [data-i18n="nav.reservations"]').forEach(btn => {
-        btn.addEventListener('click', function () {
-            gtag('event', 'reservation_click', {
-                'event_category': 'engagement',
-                'event_label': getRomanianAnalyticsLabel('header_reservation_button'),
-                'value': 1
-            });
-        });
-    });
-
-    // Track CTA Button Clicks (Hero Section)
-    const menuBtn = document.querySelector('a[href="#menu"].btn-primary');
-    if (menuBtn) {
-        menuBtn.addEventListener('click', function () {
-            gtag('event', 'cta_click', {
-                'event_category': 'engagement',
-                'event_label': getRomanianAnalyticsLabel('view_menu_hero'),
-                'button_location': 'hero'
-            });
-        });
-    }
-
-    const galleryBtn = document.querySelector('a[href="#gallery"].btn-secondary');
-    if (galleryBtn) {
-        galleryBtn.addEventListener('click', function () {
-            gtag('event', 'cta_click', {
-                'event_category': 'engagement',
-                'event_label': getRomanianAnalyticsLabel('explore_restaurant_hero'),
-                'button_location': 'hero'
-            });
-        });
-    }
-
-    // Track Google Review Link Clicks
-    document.querySelectorAll('a[href*="google.com/maps"]').forEach(link => {
-        link.addEventListener('click', function () {
-            const isReview = this.textContent.toLowerCase().includes('recenzie') ||
-                this.textContent.toLowerCase().includes('review');
-            const labelKey = 'google_maps_' + (isReview ? 'review' : 'view');
-            gtag('event', isReview ? 'review_click' : 'map_click', {
-                'event_category': 'engagement',
-                'event_label': getRomanianAnalyticsLabel(labelKey),
-                'value': isReview ? 2 : 1
-            });
-        });
-    });
-
-    // Track Social Media Link Clicks
-    document.addEventListener('click', function (e) {
-        const socialLink = e.target.closest('a[href*="facebook.com"], a[href*="instagram.com"], a[href*="tiktok.com"], a[href*="youtube.com"]');
-        if (socialLink) {
-            const platform = socialLink.href.includes('facebook') ? 'facebook' :
-                socialLink.href.includes('instagram') ? 'instagram' :
-                    socialLink.href.includes('tiktok') ? 'tiktok' : 'youtube';
-            gtag('event', 'social_click', {
-                'event_category': 'social_media',
-                'event_label': platform,
-                'link_url': socialLink.href
-            });
-        }
-    });
-
-    // Track External Links (ANPC, etc.)
-    document.querySelectorAll('a[target="_blank"][rel*="noopener"]').forEach(link => {
-        link.addEventListener('click', function () {
-            const linkText = this.textContent.trim();
-            const linkUrl = this.getAttribute('href');
-            if (!linkUrl.includes('google.com') && !linkUrl.includes('facebook.com') &&
-                !linkUrl.includes('instagram.com')) {
-                gtag('event', 'external_link_click', {
-                    'event_category': 'outbound',
-                    'event_label': getRomanianAnalyticsLabel(linkText || linkUrl),
-                    'link_url': linkUrl
-                });
-            }
-        });
-    });
-
-    // Track Navigation Menu Clicks
-    document.querySelectorAll('.nav-links a[href^="#"]').forEach(link => {
-        link.addEventListener('click', function () {
-            const section = this.getAttribute('href').replace('#', '');
-            gtag('event', 'navigation_click', {
-                'event_category': 'navigation',
-                'event_label': getRomanianAnalyticsLabel(section),
-                'nav_location': 'main_menu'
-            });
-        });
-    });
-
-    // Track Footer Link Clicks
-    document.querySelectorAll('.footer-links a').forEach(link => {
-        link.addEventListener('click', function () {
-            const linkText = this.textContent.trim();
-            gtag('event', 'footer_link_click', {
-                'event_category': 'navigation',
-                'event_label': getRomanianAnalyticsLabel(linkText),
-                'nav_location': 'footer'
-            });
-        });
-    });
-
-    // Track Scroll Depth
-    let scrollDepth = 0;
-    const scrollMilestones = [25, 50, 75, 90, 100];
-    let trackedMilestones = new Set();
-
-    window.addEventListener('scroll', function () {
-        const windowHeight = window.innerHeight;
-        const documentHeight = document.documentElement.scrollHeight;
-        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-        const scrollPercent = (scrollTop / (documentHeight - windowHeight)) * 100;
-
-        scrollMilestones.forEach(milestone => {
-            if (scrollPercent >= milestone && !trackedMilestones.has(milestone)) {
-                trackedMilestones.add(milestone);
-                gtag('event', 'scroll_depth', {
-                    'event_category': 'engagement',
-                    'event_label': milestone + '%',
-                    'value': milestone
-                });
-            }
-        });
-    });
-
-    // Track Gallery Image Views (Intersection Observer)
-    const galleryImages = document.querySelectorAll('.gallery-item img');
-    const imageObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const imgAlt = entry.target.getAttribute('alt') || 'unknown';
-                gtag('event', 'image_view', {
-                    'event_category': 'gallery',
-                    'event_label': getRomanianAnalyticsLabel(imgAlt),
-                    'image_location': 'gallery_section'
-                });
-                imageObserver.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.5 });
-
-    galleryImages.forEach(img => imageObserver.observe(img));
-
-    // Track Time on Page (send event after 30 seconds)
-    setTimeout(() => {
-        gtag('event', 'time_on_page', {
-            'event_category': 'engagement',
-            'event_label': getRomanianAnalyticsLabel('30_seconds'),
-            'value': 30
-        });
-    }, 30000);
-
-    // Track Contact Section Visibility
-    const contactSection = document.querySelector('#contact');
-    if (contactSection) {
-        const contactObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    gtag('event', 'contact_section_view', {
-                        'event_category': 'engagement',
-                        'event_label': getRomanianAnalyticsLabel('contact_section_visible')
-                    });
-                    contactObserver.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.3 });
-        contactObserver.observe(contactSection);
-    }
-
-    // Track Map Interactions (iframe)
-    const mapIframe = document.querySelector('.contact-map iframe');
-    if (mapIframe) {
-        mapIframe.addEventListener('load', function () {
-            gtag('event', 'map_load', {
-                'event_category': 'engagement',
-                'event_label': getRomanianAnalyticsLabel('google_maps_loaded')
-            });
-        });
-    }
-}
-
-// ============================================
-// GDPR COOKIE CONSENT MANAGEMENT
-// ============================================
-// Cookie Expiration Policy:
-// - Accepted: 12 months (GDPR compliant)
-// - Declined: 30 days (re-ask sooner to capture opt-ins)
-// ============================================
-
-// Check cookie consent status on page load
-document.addEventListener('DOMContentLoaded', function () {
-    initCookieConsent();
-    initMascot();
-});
-
-function initCookieConsent() {
-    const consentStatus = getCookieConsent();
-
-    // If no consent decision has been made, show the banner
-    if (consentStatus === null) {
-        setTimeout(() => {
-            const banner = document.getElementById('cookieConsent');
-            if (banner) banner.style.display = 'block';
-        }, 1000); // Show after 1 second
-    } else if (consentStatus === true) {
-        // User has accepted cookies, grant consent
-        grantConsent();
-    }
-
-    // Setup event listeners
-    setupCookieEventListeners();
-}
-
-function getCookieConsent() {
-    const consent = localStorage.getItem('cookieConsent');
-    const consentDate = localStorage.getItem('cookieConsentDate');
-    const expirationDate = localStorage.getItem('cookieConsentExpiration');
-
-    // If no consent exists, return null
-    if (consent === null || consentDate === null) return null;
-
-    // Check if consent has expired
-    if (expirationDate) {
-        const now = new Date().getTime();
-        const expiration = new Date(expirationDate).getTime();
-
-        if (now > expiration) {
-            // Consent has expired, clear it and return null
-            clearCookieConsent();
-            return null;
-        }
-    }
-
-    return consent === 'accepted';
-}
-
-function setCookieConsent(accepted) {
-    const now = new Date();
-    const expirationDate = new Date();
-
-    // If accepted: 12 months, if declined: 30 days
-    if (accepted) {
-        expirationDate.setMonth(expirationDate.getMonth() + 12); // 12 months
-    } else {
-        expirationDate.setDate(expirationDate.getDate() + 30); // 30 days
-    }
-
-    localStorage.setItem('cookieConsent', accepted ? 'accepted' : 'declined');
-    localStorage.setItem('cookieConsentDate', now.toISOString());
-    localStorage.setItem('cookieConsentExpiration', expirationDate.toISOString());
-}
-
-function clearCookieConsent() {
-    localStorage.removeItem('cookieConsent');
-    localStorage.removeItem('cookieConsentDate');
-    localStorage.removeItem('cookieConsentExpiration');
-    localStorage.removeItem('returning_visitor'); // GDPR: Clear visitor tracking
-}
-
-// Google Maps: a drawn map until the visitor accepts cookies or presses "Arată harta interactivă".
+// Google Maps: a drawn map until the visitor presses "Arată harta interactivă".
 function loadMap() {
     const box = document.querySelector('.map-consent[data-map-src]');
     if (!box) return;
@@ -2926,7 +2496,6 @@ function loadMap() {
     frame.referrerPolicy = 'no-referrer-when-downgrade';
     box.removeAttribute('data-map-src');
     box.replaceChildren(frame);
-    if (typeof gtag === 'function') gtag('event', 'map_load', { 'event_category': 'engagement' });
 }
 
 document.addEventListener('click', function (e) {
@@ -2934,262 +2503,8 @@ document.addEventListener('click', function (e) {
 });
 
 document.addEventListener('DOMContentLoaded', function () {
-    if (getCookieConsent() === true) loadMap();
+    initMascot();
 });
-
-function grantConsent() {
-    loadMap();
-    if (typeof enableAnalytics !== 'undefined') {
-        const acceptedOnThisPage = !analyticsStarted;
-        enableAnalytics();
-
-        // The Cloudflare-injected tag already ran and dropped its page_view under ga-disable
-        if (acceptedOnThisPage && window.google_tags_first_party) {
-            gtag('event', 'page_view');
-        }
-
-        // Track consent acceptance
-        gtag('event', 'cookie_consent', {
-            'event_category': 'engagement',
-            'event_label': getRomanianAnalyticsLabel('cookies_accepted')
-        });
-
-        // Update user properties AFTER consent (GDPR compliant)
-        const isReturning = localStorage.getItem('returning_visitor') ? 'returning' : 'new';
-        gtag('set', 'user_properties', {
-            'visitor_type': isReturning
-        });
-
-        // Mark as returning visitor for next time
-        localStorage.setItem('returning_visitor', 'true');
-    }
-}
-
-function revokeConsent() {
-    if (typeof gtag !== 'undefined') {
-        gtag('consent', 'update', {
-            'analytics_storage': 'denied',
-            'ad_storage': 'denied'
-        });
-
-        // Withdrawn consent also stops the tag and removes what it stored
-        window['ga-disable-G-FP0PSW68HZ'] = true;
-        document.cookie.split('; ').forEach(cookie => {
-            const name = cookie.split('=')[0];
-            if (name.startsWith('_ga')) {
-                document.cookie = `${name}=; Max-Age=0; path=/; domain=.${location.hostname}`;
-            }
-        });
-    }
-}
-
-function openCookieSettings() {
-    document.getElementById('cookieConsent').style.display = 'none';
-    document.getElementById('cookieSettingsModal').style.display = 'flex';
-
-    // Set current preferences
-    const analyticsCheckbox = document.getElementById('analyticsCookies');
-    if (analyticsCheckbox) {
-        analyticsCheckbox.checked = getCookieConsent() === true;
-        analyticsCheckbox.focus();
-    }
-}
-
-function setupCookieEventListeners() {
-    // Accept button
-    const acceptBtn = document.getElementById('cookieAccept');
-    if (acceptBtn) {
-        acceptBtn.addEventListener('click', function () {
-            setCookieConsent(true);
-            grantConsent();
-            document.getElementById('cookieConsent').style.display = 'none';
-
-            // Show thank you message (optional)
-            showCookieNotification('Mulțumim! Preferințele tale au fost salvate.', 'success');
-        });
-    }
-
-    // Decline button
-    const declineBtn = document.getElementById('cookieDecline');
-    if (declineBtn) {
-        declineBtn.addEventListener('click', function () {
-            setCookieConsent(false);
-            revokeConsent();
-            document.getElementById('cookieConsent').style.display = 'none';
-
-            showCookieNotification('Preferințele tale au fost salvate. Funcționalitatea analytics nu va fi activată.', 'info');
-        });
-    }
-
-    // Settings button
-    const settingsBtn = document.getElementById('cookieSettings');
-    if (settingsBtn) {
-        settingsBtn.addEventListener('click', openCookieSettings);
-    }
-
-    // Footer link, so the choice can be changed after the banner is gone
-    const footerSettingsBtn = document.getElementById('openCookieSettings');
-    if (footerSettingsBtn) {
-        footerSettingsBtn.addEventListener('click', openCookieSettings);
-    }
-
-    // Close settings modal
-    const closeSettings = document.getElementById('closeSettings');
-    if (closeSettings) {
-        closeSettings.addEventListener('click', function () {
-            document.getElementById('cookieSettingsModal').style.display = 'none';
-        });
-    }
-
-    // Save settings button
-    const saveSettings = document.getElementById('saveSettings');
-    if (saveSettings) {
-        saveSettings.addEventListener('click', function () {
-            const analyticsEnabled = document.getElementById('analyticsCookies').checked;
-
-            setCookieConsent(analyticsEnabled);
-
-            if (analyticsEnabled) {
-                grantConsent();
-            } else {
-                revokeConsent();
-            }
-
-            document.getElementById('cookieSettingsModal').style.display = 'none';
-            showCookieNotification('Preferințele tale au fost salvate cu succes!', 'success');
-        });
-    }
-
-    // Close modal when clicking outside
-    const modal = document.getElementById('cookieSettingsModal');
-    if (modal) {
-        modal.addEventListener('click', function (e) {
-            if (e.target === modal) {
-                modal.style.display = 'none';
-            }
-        });
-    }
-}
-
-// Show notification toast
-function showCookieNotification(message, type = 'info') {
-    const notification = document.createElement('div');
-    notification.style.cssText = `
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        background: ${type === 'success' ? '#4CAF50' : '#2196F3'};
-        color: white;
-        padding: 1rem 1.5rem;
-        border-radius: 5px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        z-index: 10002;
-        max-width: 300px;
-        animation: slideInRight 0.3s ease-out;
-    `;
-    notification.textContent = message;
-    document.body.appendChild(notification);
-
-    setTimeout(() => {
-        notification.style.animation = 'fadeOut 0.3s ease-out';
-        setTimeout(() => {
-            notification.remove();
-        }, 300);
-    }, 3000);
-}
-
-// Add translations for cookie consent
-if (typeof translations !== 'undefined') {
-    // Romanian
-    translations.ro = translations.ro || {};
-    Object.assign(translations.ro, {
-        "cookies.title": "🍪 Acest site folosește cookies",
-        "cookies.message": "Folosim cookies esențiale pentru funcționarea site-ului. Cookies de analiză (Google Analytics) și harta Google Maps pornesc doar dacă apeși Accept. Dacă refuzi, rămân oprite.",
-        "cookies.learn_more": "Află mai multe",
-        "cookies.accept": "Accept",
-        "cookies.decline": "Refuz",
-        "cookies.settings": "Setări",
-        "cookies.settings_title": "Setări Cookie",
-        "cookies.essential_title": "Cookies Esențiale",
-        "cookies.essential_desc": "Necesare pentru funcționarea corectă a site-ului. Nu pot fi dezactivate.",
-        "cookies.analytics_title": "Cookies Analitice",
-        "cookies.analytics_desc": "Ne ajută să înțelegem cum vizitatorii interacționează cu site-ul nostru (Google Analytics). Pornește și harta Google Maps din secțiunea Contact.",
-        "cookies.save": "Salvează Preferințele",
-        "cookies.footer_link": "Setări cookies"
-    });
-
-    // English
-    translations.en = translations.en || {};
-    Object.assign(translations.en, {
-        "cookies.title": "🍪 This site uses cookies",
-        "cookies.message": "We use essential cookies to run the site. Analytics cookies (Google Analytics) and the Google Maps map start only if you click Accept. If you decline, they stay off.",
-        "cookies.learn_more": "Learn more",
-        "cookies.accept": "Accept",
-        "cookies.decline": "Decline",
-        "cookies.settings": "Settings",
-        "cookies.settings_title": "Cookie Settings",
-        "cookies.essential_title": "Essential Cookies",
-        "cookies.essential_desc": "Required for proper site functionality. Cannot be disabled.",
-        "cookies.analytics_title": "Analytics Cookies",
-        "cookies.analytics_desc": "Help us understand how visitors interact with our website (Google Analytics). Also turns on the Google Maps map in the Contact section.",
-        "cookies.save": "Save Preferences",
-        "cookies.footer_link": "Cookie settings"
-    });
-
-    // French
-    translations.fr = translations.fr || {};
-    Object.assign(translations.fr, {
-        "cookies.title": "🍪 Ce site utilise des cookies",
-        "cookies.message": "Nous utilisons des cookies essentiels au fonctionnement du site. Les cookies d'analyse (Google Analytics) et la carte Google Maps s'activent uniquement si vous cliquez sur Accepter. Si vous refusez, ils restent désactivés.",
-        "cookies.learn_more": "En savoir plus",
-        "cookies.accept": "Accepter",
-        "cookies.decline": "Refuser",
-        "cookies.settings": "Paramètres",
-        "cookies.settings_title": "Paramètres des Cookies",
-        "cookies.essential_title": "Cookies Essentiels",
-        "cookies.essential_desc": "Nécessaires au bon fonctionnement du site. Ne peuvent pas être désactivés.",
-        "cookies.analytics_title": "Cookies Analytiques",
-        "cookies.analytics_desc": "Nous aident à comprendre comment les visiteurs interagissent avec notre site (Google Analytics). Active aussi la carte Google Maps de la section Contact.",
-        "cookies.save": "Enregistrer les Préférences",
-        "cookies.footer_link": "Paramètres des cookies"
-    });
-
-    // Polish
-    translations.pl = translations.pl || {};
-    Object.assign(translations.pl, {
-        "cookies.title": "🍪 Ta strona używa plików cookie",
-        "cookies.message": "Używamy niezbędnych plików cookie, aby strona działała. Pliki cookie analityczne (Google Analytics) i mapa Google włączają się tylko po kliknięciu „Akceptuj”. Jeśli odmówisz, pozostaną wyłączone.",
-        "cookies.learn_more": "Dowiedz się więcej",
-        "cookies.accept": "Akceptuj",
-        "cookies.decline": "Odrzuć",
-        "cookies.settings": "Ustawienia",
-        "cookies.settings_title": "Ustawienia Cookie",
-        "cookies.essential_title": "Niezbędne pliki cookie",
-        "cookies.essential_desc": "Wymagane do prawidłowego działania witryny. Nie można ich wyłączyć.",
-        "cookies.analytics_title": "Pliki cookie analityczne",
-        "cookies.analytics_desc": "Pomagają nam zrozumieć, jak odwiedzający wchodzą w interakcję z naszą witryną (Google Analytics). Włącza też mapę Google w sekcji Kontakt.",
-        "cookies.save": "Zapisz preferencje",
-        "cookies.footer_link": "Ustawienia cookie"
-    });
-
-    // Ukrainian
-    translations.ua = translations.ua || {};
-    Object.assign(translations.ua, {
-        "cookies.title": "🍪 Цей сайт використовує cookies",
-        "cookies.message": "Ми використовуємо необхідні файли cookie для роботи сайту. Аналітичні файли cookie (Google Analytics) і карта Google Maps вмикаються лише після натискання «Прийняти». Якщо ви відмовитеся, вони залишаться вимкненими.",
-        "cookies.learn_more": "Дізнатися більше",
-        "cookies.accept": "Прийняти",
-        "cookies.decline": "Відхилити",
-        "cookies.settings": "Налаштування",
-        "cookies.settings_title": "Налаштування Cookie",
-        "cookies.essential_title": "Основні файли cookie",
-        "cookies.essential_desc": "Необхідні для правильної роботи сайту. Не можуть бути вимкнені.",
-        "cookies.analytics_title": "Аналітичні файли cookie",
-        "cookies.analytics_desc": "Допомагають нам зрозуміти, як відвідувачі взаємодіють з нашим сайтом (Google Analytics). Також вмикає карту Google Maps у розділі «Контакти».",
-        "cookies.save": "Зберегти налаштування",
-        "cookies.footer_link": "Налаштування cookie"
-    });
-}
 
 // ==========================================
 // MASCOT - Ospatarul Bucovinean
@@ -3209,7 +2524,6 @@ function initMascot() {
     const bubble = host.querySelector('.mascot-bubble');
     const bubbleText = host.querySelector('.mascot-bubble-text');
     const live = document.getElementById('mascotLive');
-    const banner = document.getElementById('cookieConsent');
 
     if (!walk || !btn || !bubble) return;
 
@@ -3218,7 +2532,6 @@ function initMascot() {
     const TAIL_MARGIN = 16;
 
     let hideTimer = null;
-    let mascotTracked = false;
 
     // The bubble is a sibling of the flipped sprite, so it never gets mirrored.
     // It lives inside .mascot-walk (which carries the horizontal transform), so
@@ -3257,15 +2570,6 @@ function initMascot() {
         clearTimeout(hideTimer);
         hideTimer = setTimeout(hideBubble, BUBBLE_DURATION);
 
-        // Once per page view - a mashed mascot would otherwise skew engagement.
-        if (!mascotTracked && typeof gtag !== 'undefined') {
-            mascotTracked = true;
-            gtag('event', 'mascot_click', {
-                'event_category': 'engagement',
-                'event_label': getRomanianAnalyticsLabel('mascot_greeting'),
-                'language': currentLang
-            });
-        }
     }
 
     function hideBubble() {
@@ -3305,32 +2609,5 @@ function initMascot() {
         if (document.body.classList.contains('mascot-hidden')) hideBubble();
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-    // The mascot stays out of the way until the cookie banner is gone - on
-    // mobile that banner takes up a quarter of the screen.
-    function revealMascot() {
-        host.classList.add('is-ready');
-    }
-
-    if (!banner || getCookieConsent() !== null) {
-        // No banner will ever be shown for this visitor.
-        revealMascot();
-        return;
-    }
-
-    // initCookieConsent() shows the banner after 1s and hides it again from
-    // three separate handlers, always through the inline style attribute. That
-    // attribute is the only hook available, so watch it.
-    let bannerWasShown = false;
-    const bannerObserver = new MutationObserver(function () {
-        // getComputedStyle, not offsetParent - the banner is position:fixed and a
-        // fixed element always reports a null offsetParent.
-        const visible = window.getComputedStyle(banner).display !== 'none';
-        if (visible) {
-            bannerWasShown = true;
-        } else if (bannerWasShown) {
-            bannerObserver.disconnect();
-            revealMascot();
-        }
-    });
-    bannerObserver.observe(banner, { attributes: true, attributeFilter: ['style'] });
+    host.classList.add('is-ready');
 }

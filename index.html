@@ -3,72 +3,6 @@
 
 <head>
     <meta charset="UTF-8">
-    <!-- Google tag (gtag.js): off until the visitor accepts analytics cookies.
-         Keep this first in <head>. Cloudflare injects its own copy of the tag right after <head>,
-         ahead of the consent default below; only ga-disable keeps that copy silent. -->
-    <script>
-        // Initialize dataLayer before anything else
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-
-        window['ga-disable-G-FP0PSW68HZ'] = true;
-
-        // Default consent mode (GDPR compliant - wait for user consent)
-        gtag('consent', 'default', {
-            'analytics_storage': 'denied',
-            'ad_storage': 'denied',
-            'wait_for_update': 500
-        });
-
-        var analyticsStarted = false;
-
-        // Called once consent exists: here for returning visitors, from grantConsent() on Accept
-        function enableAnalytics() {
-            window['ga-disable-G-FP0PSW68HZ'] = false;
-            gtag('consent', 'update', {
-                'analytics_storage': 'granted',
-                'ad_storage': 'denied' // Keep ad storage denied
-            });
-
-            if (analyticsStarted) return;
-            analyticsStarted = true;
-
-            gtag('js', new Date());
-
-            // Enhanced GA4 Configuration
-            gtag('config', 'G-FP0PSW68HZ', {
-                'cookie_flags': 'SameSite=None;Secure',
-                'anonymize_ip': true,
-                'allow_google_signals': false,
-                'allow_ad_personalization_signals': false,
-                'page_title': document.title,
-                'page_location': window.location.href,
-                'send_page_view': true,
-                'cookie_expires': 63072000, // 2 years in seconds
-                'cookie_domain': 'auto',
-                'custom_map': {
-                    'dimension1': 'user_language',
-                    'dimension2': 'page_section'
-                }
-            });
-
-            gtag('set', 'user_properties', {
-                'preferred_language': document.documentElement.lang || 'ro'
-            });
-
-            var tag = document.createElement('script');
-            tag.async = true;
-            tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-FP0PSW68HZ';
-            document.head.appendChild(tag);
-        }
-
-        try {
-            if (localStorage.getItem('cookieConsent') === 'accepted' &&
-                new Date(localStorage.getItem('cookieConsentExpiration')) > new Date()) {
-                enableAnalytics();
-            }
-        } catch (e) { /* storage blocked: analytics stays off */ }
-    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Primary Meta Tags -->
     <title>Popasul Drumețului | Tradiție și Gust în Câmpulung Moldovenesc</title>
@@ -622,7 +556,7 @@
                     </div>
                 </div>
                 <div class="contact-map">
-                    <!-- Google Maps loads only after "Accept" on cookies or a click on the button (script.js, loadMap) -->
+                    <!-- Google Maps loads only after a click on the button (script.js, loadMap) -->
                     <div class="map-consent" data-map-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2698.8115598539074!2d25.62416811562919!3d47.51332027917812!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4735bb8b3d4010d5%3A0xd950800a023422be!2sPopasul%20Drume%C8%9Bului!5e0!3m2!1sro!2sro!4v1739042261274!5m2!1sro!2sro"
                         data-map-title="Popasul Drumețului - Restaurant tradițional românesc Câmpulung Moldovenesc Bucovina">
                         <svg class="mp-art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -696,8 +630,6 @@
                         <li><a href="politica-confidentialitate.html" data-i18n="footer.privacy">Politica de
                                 Confidențialitate</a></li>
                         <li><a href="politica-cookies.html" data-i18n="footer.cookies">Politica de Cookies</a></li>
-                        <li><button type="button" id="openCookieSettings" class="footer-link-button"
-                                data-i18n="cookies.footer_link">Setări cookies</button></li>
                         <li><a href="https://www.anpc.ro" target="_blank" rel="noopener noreferrer"
                                 data-i18n="footer.anpc">ANPC -
                                 Protecția Consumatorului</a></li>
@@ -824,69 +756,6 @@
         </div>
     </div>
     <div class="mascot-sr-only" id="mascotLive" role="status" aria-live="polite" aria-atomic="true"></div>
-
-    <!-- Cookie Consent Banner (GDPR Compliant) -->
-    <div id="cookieConsent" class="cookie-consent" style="display: none;">
-        <div class="cookie-consent-content">
-            <div class="cookie-consent-text">
-                <h3 data-i18n="cookies.title">🍪 Acest site folosește cookies</h3>
-                <p>
-                    <span data-i18n="cookies.message">Folosim cookies esențiale pentru funcționarea site-ului.
-                    Cookies de analiză (Google Analytics) și harta Google Maps pornesc doar dacă apeși Accept. Dacă
-                    refuzi, rămân oprite.</span>
-                    <a href="politica-cookies.html" target="_blank" rel="noopener noreferrer"
-                        data-i18n="cookies.learn_more">Află mai multe</a>
-                </p>
-            </div>
-            <div class="cookie-consent-buttons">
-                <button id="cookieAccept" class="btn btn-primary" data-i18n="cookies.accept">Accept</button>
-                <button id="cookieDecline" class="btn btn-secondary" data-i18n="cookies.decline">Refuz</button>
-                <button id="cookieSettings" class="btn btn-text" data-i18n="cookies.settings">Setări</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Cookie Settings Modal -->
-    <div id="cookieSettingsModal" class="cookie-modal" style="display: none;">
-        <div class="cookie-modal-content">
-            <div class="cookie-modal-header">
-                <h2 data-i18n="cookies.settings_title">Setări Cookie</h2>
-                <button class="cookie-modal-close" id="closeSettings">&times;</button>
-            </div>
-            <div class="cookie-modal-body">
-                <div class="cookie-category">
-                    <div class="cookie-category-header">
-                        <label class="cookie-switch">
-                            <input type="checkbox" id="essentialCookies" checked disabled>
-                            <span class="cookie-slider"></span>
-                        </label>
-                        <div>
-                            <h4 data-i18n="cookies.essential_title">Cookies Esențiale</h4>
-                            <p data-i18n="cookies.essential_desc">Necesare pentru funcționarea corectă a site-ului. Nu
-                                pot fi dezactivate.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="cookie-category">
-                    <div class="cookie-category-header">
-                        <label class="cookie-switch">
-                            <input type="checkbox" id="analyticsCookies">
-                            <span class="cookie-slider"></span>
-                        </label>
-                        <div>
-                            <h4 data-i18n="cookies.analytics_title">Cookies Analitice</h4>
-                            <p data-i18n="cookies.analytics_desc">Ne ajută să înțelegem cum vizitatorii interacționează
-                                cu site-ul nostru (Google Analytics). Pornește și harta Google Maps din secțiunea Contact.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="cookie-modal-footer">
-                <button id="saveSettings" class="btn btn-primary" data-i18n="cookies.save">Salvează
-                    Preferințele</button>
-            </div>
-        </div>
-    </div>
 
     <script src="script.js" defer></script>
 </body>
